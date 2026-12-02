@@ -1,4 +1,5 @@
 import { administradoraRouter } from "~/server/api/routers/administradora";
+import { announcementRouter } from "~/server/api/routers/announcement";
 import { billingRouter } from "~/server/api/routers/billing";
 import { collectionRouter } from "~/server/api/routers/collection";
 import { condominiumRouter } from "~/server/api/routers/condominium";
@@ -34,6 +35,7 @@ export const appRouter = createTRPCRouter({
 	delinquency: delinquencyRouter,
 	collection: collectionRouter,
 	notification: notificationRouter,
+	announcement: announcementRouter,
 });
 
 // export type definition of API

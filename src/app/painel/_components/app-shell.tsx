@@ -17,6 +17,7 @@ import {
 	LayoutGrid,
 	LifeBuoy,
 	LogOut,
+	Megaphone,
 	Menu,
 	Receipt,
 	ReceiptText,
@@ -47,6 +48,7 @@ import {
 import { authClient } from "~/lib/auth-client";
 import {
 	CONDO_BASE,
+	LAST_CONDO_COOKIE,
 	type ResidentUnit,
 	condoPath,
 	parseCondoPath,
@@ -65,6 +67,8 @@ type NavItem = {
 };
 type NavGroup = {
 	title?: string;
+	/** Visual emphasis for top-level context sections ("Minha área", "Administradora"). */
+	featured?: boolean;
 	/** Shown under the title (the unit picker of "Minha área"). */
 	header?: ReactNode;
 	items: NavItem[];
@@ -134,6 +138,16 @@ function buildGroups(
 				],
 			},
 			{
+				title: "Comunidade",
+				items: [
+					{
+						href: condoPath(condoId, "avisos"),
+						label: "Avisos",
+						icon: <Megaphone />,
+					},
+				],
+			},
+			{
 				title: "Cadastro",
 				items: [
 					{
@@ -163,6 +177,7 @@ function buildGroups(
 	if (unitPicker)
 		groups.push({
 			title: "Minha área",
+			featured: true,
 			header: unitPicker,
 			items: [
 				home,
@@ -175,6 +190,11 @@ function buildGroups(
 					href: "/painel/balancetes",
 					label: "Balancetes",
 					icon: <FileSpreadsheet />,
+				},
+				{
+					href: "/painel/avisos",
+					label: "Avisos",
+					icon: <Megaphone />,
 				},
 				// The selected unit's condominium has the reservations module on.
 				...(hasReservations
@@ -213,6 +233,7 @@ function buildGroups(
 		// Registered an administradora but hasn't signed a plan yet.
 		groups.push({
 			title: "Administradora",
+			featured: true,
 			items: [
 				{
 					href: "/painel/comecar",
@@ -224,6 +245,7 @@ function buildGroups(
 	} else if (isAdmin) {
 		groups.push({
 			title: "Administradora",
+			featured: true,
 			items: [
 				{
 					href: CONDO_BASE,
@@ -258,13 +280,36 @@ function NavLinks({
 	return (
 		<nav className="space-y-6">
 			{groups.map((group) => (
-				<div key={group.title ?? group.items[0]?.href} className="space-y-1">
-					{group.title && (
-						<p className="px-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-							{group.title}
-						</p>
+				<div
+					key={group.title ?? group.items[0]?.href}
+					className={cn(
+						"space-y-1",
+						group.featured && "rounded-xl border bg-muted/45 p-2",
 					)}
-					{group.header && <div className="pt-1 pb-2">{group.header}</div>}
+				>
+					{group.title &&
+						(group.featured ? (
+							<div className="flex items-center gap-2 px-2 py-1">
+								<span
+									className="h-3.5 w-1 shrink-0 rounded-full bg-primary"
+									aria-hidden
+								/>
+								<p className="font-semibold text-foreground text-xs uppercase tracking-wider">
+									{group.title}
+								</p>
+							</div>
+						) : (
+							<p className="px-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+								{group.title}
+							</p>
+						))}
+					{group.header && (
+						<div
+							className={group.featured ? "px-1 pt-0.5 pb-1.5" : "pt-1 pb-2"}
+						>
+							{group.header}
+						</div>
+					)}
 					{group.items.map((item) => {
 						const active = isActive(pathname, item);
 						return (
@@ -278,7 +323,9 @@ function NavLinks({
 									"flex items-center gap-3 rounded-md px-3 py-2.5 font-medium text-sm transition-colors [&_svg]:size-4",
 									active
 										? "bg-primary text-primary-foreground"
-										: "text-foreground hover:bg-muted",
+										: group.featured
+											? "text-foreground hover:bg-background/80"
+											: "text-foreground hover:bg-muted",
 								)}
 							>
 								{item.icon}
@@ -296,15 +343,24 @@ function NavLinks({
  * Picks the condominium the modules act on. Switching keeps the current
  * module, so an administradora can compare Despesas across buildings.
  */
+const RESIDENT_CONDO_PAGES = new Set([
+	"/painel/avisos",
+	"/painel/cobrancas",
+	"/painel/balancetes",
+	"/painel/reservas",
+]);
+
 function CondoSwitcher({
 	condos,
 	activeId,
 	showAll,
+	onSelectCondo,
 	className,
 }: {
 	condos: CondoOption[];
 	activeId: string | null;
 	showAll: boolean;
+	onSelectCondo: (id: string) => void;
 	className?: string;
 }) {
 	const pathname = usePathname();
@@ -315,6 +371,22 @@ function CondoSwitcher({
 	const visible = query
 		? condos.filter((c) => c.name.toLocaleLowerCase("pt-BR").includes(query))
 		: condos;
+
+	function pick(condoId: string) {
+		onSelectCondo(condoId);
+		if (pathname.startsWith("/painel/condominios/")) {
+			router.push(switchPath(pathname, condoId));
+			return;
+		}
+		if (pathname.startsWith("/painel/balancetes/")) {
+			router.push("/painel/balancetes");
+			return;
+		}
+		if (RESIDENT_CONDO_PAGES.has(pathname)) {
+			return;
+		}
+		router.push(condoPath(condoId));
+	}
 
 	return (
 		<DropdownMenu onOpenChange={(open) => !open && setFilter("")}>
@@ -363,7 +435,7 @@ function CondoSwitcher({
 					<DropdownMenuItem
 						key={condo.id}
 						className="min-h-10"
-						onSelect={() => router.push(switchPath(pathname, condo.id))}
+						onSelect={() => pick(condo.id)}
 					>
 						<span className="flex-1 truncate">{condo.name}</span>
 						{condo.id === activeId && <Check aria-hidden />}
@@ -456,9 +528,37 @@ export function AppShell({
 	units: ResidentUnit[];
 	selectedUnitId: string | null;
 }) {
+	const pathname = usePathname();
+	const { condos, lastCondoId } = props;
+	const fromUrl = parseCondoPath(pathname)?.condominiumId;
+	const known = (id: string | null | undefined) =>
+		id && condos.some((c) => c.id === id) ? id : null;
+	const [chosenCondoId, setChosenCondoId] = useState<string | null>(
+		() => known(lastCondoId) ?? condos[0]?.id ?? null,
+	);
+	const hasCondos = condos.length > 0;
+	const activeCondoId = hasCondos
+		? (known(fromUrl) ?? known(chosenCondoId) ?? condos[0]?.id ?? null)
+		: null;
+
+	function selectCondo(id: string) {
+		setChosenCondoId(id);
+		document.cookie = `${LAST_CONDO_COOKIE}=${id}; path=/painel; max-age=31536000; samesite=lax`;
+	}
+
 	return (
-		<UnitProvider units={units} selectedId={selectedUnitId}>
-			<Shell {...props} />
+		<UnitProvider
+			units={units}
+			selectedId={selectedUnitId}
+			activeCondoId={activeCondoId}
+			managedCondoIds={condos.map((c) => c.id)}
+			onSelectCondo={selectCondo}
+		>
+			<Shell
+				{...props}
+				activeCondoId={activeCondoId}
+				onSelectCondo={selectCondo}
+			/>
 		</UnitProvider>
 	);
 }
@@ -473,18 +573,16 @@ function Shell({
 	hasPlatformBilling,
 	isSindico,
 	condos,
-	lastCondoId,
-}: ShellProps) {
+	activeCondoId,
+	onSelectCondo,
+}: ShellProps & {
+	activeCondoId: string | null;
+	onSelectCondo: (id: string) => void;
+}) {
 	const pathname = usePathname();
-	const { selected: selectedUnit } = useSelectedUnit();
+	const { units, selected: selectedUnit } = useSelectedUnit();
 	const [menuOpen, setMenuOpen] = useState(false);
 
-	// The condominium in the URL wins; elsewhere, reopen the last one used.
-	const fromUrl = parseCondoPath(pathname)?.condominiumId;
-	const known = (id: string | null | undefined) =>
-		id && condos.some((c) => c.id === id) ? id : null;
-	const activeCondoId =
-		known(fromUrl) ?? known(lastCondoId) ?? condos[0]?.id ?? null;
 	const hasCondos = condos.length > 0;
 	// Sign-up and setup are a focused flow: no tab bar competing with the
 	// step's own buttons on phones (the brand still links back to Início).
@@ -496,7 +594,7 @@ function Shell({
 		isAdmin,
 		adminNeedsPlan,
 		hasPlatformBilling,
-		selectedUnit ? <UnitSwitcher /> : null,
+		units.length > 0 ? <UnitSwitcher /> : null,
 		Boolean(selectedUnit?.reservationsEnabled),
 		hasCondos ? activeCondoId : null,
 	);
@@ -505,6 +603,7 @@ function Shell({
 			condos={condos}
 			activeId={activeCondoId}
 			showAll={isAdmin || condos.length > 1}
+			onSelectCondo={onSelectCondo}
 		/>
 	) : null;
 	// Bottom tabs on phones: what each role uses every day; the rest is in

@@ -27,7 +27,7 @@ in Nov/2026. Items marked _(market practice, unverified)_ were not confirmed by 
 | [04](04-delinquency-management.md) | Delinquency management | MVP — implemented slices 1–2, sandbox-validated (left: voting block, needs 12) | 03, 17 |
 | [05](05-financial-transparency.md) | Financial transparency & dashboard | MVP — implemented slice 1 | 03, 17 |
 | [06](06-common-area-reservations.md) | Common area reservations (paid add-on) | MVP — implemented slice 1 | 02, 04, 18 |
-| [07](07-announcements-board.md) | Announcements board | MVP | 02, 16 |
+| [07](07-announcements-board.md) | Announcements board | MVP — implemented slice 1 | 02, 16 |
 | [08](08-maintenance-requests.md) | Maintenance requests | MVP | 02, 16 |
 | [09](09-occurrence-log.md) | Occurrence log | Post-MVP | 02 |
 | [10](10-visitor-and-access-control.md) | Visitor & access control (QR / token) | MVP | 01, 02 |

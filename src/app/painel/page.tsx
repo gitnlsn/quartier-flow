@@ -4,6 +4,7 @@ import { ArrowRight, Building2 } from "lucide-react";
 
 import { api } from "~/trpc/react";
 import { AdminOverview } from "./_components/admin-overview";
+import { HomeAnnouncementsCard } from "./_components/announcements-board";
 import { MyAgreements, MyCharges } from "./_components/my-charges";
 import { TermsUpdateCard } from "./_components/terms-update";
 import { Card, Loading, PageTitle } from "./_components/ui";
@@ -74,28 +75,32 @@ export default function PainelHome() {
 			)}
 
 			{(isResident || !isAdmin) && (
-				<section className="space-y-3">
-					<div className="flex items-center justify-between">
-						<h2 className="font-semibold text-lg">
-							Cobranças em aberto
-							{selectedUnit && (
-								<span className="block font-normal text-muted-foreground text-sm">
-									Unidade {selectedUnit.label} · {selectedUnit.condominiumName}
-								</span>
-							)}
-						</h2>
-						<a
-							href="/painel/cobrancas"
-							className="inline-flex items-center gap-1 font-medium text-sm hover:underline"
-						>
-							Ver todas <ArrowRight className="size-4" aria-hidden />
-						</a>
-					</div>
-					<div className="space-y-3">
-						<MyAgreements />
-						<MyCharges onlyOpen />
-					</div>
-				</section>
+				<>
+					<HomeAnnouncementsCard />
+					<section className="space-y-3">
+						<div className="flex items-center justify-between">
+							<h2 className="font-semibold text-lg">
+								Cobranças em aberto
+								{selectedUnit && (
+									<span className="block font-normal text-muted-foreground text-sm">
+										Unidade {selectedUnit.label} ·{" "}
+										{selectedUnit.condominiumName}
+									</span>
+								)}
+							</h2>
+							<a
+								href="/painel/cobrancas"
+								className="inline-flex items-center gap-1 font-medium text-sm hover:underline"
+							>
+								Ver todas <ArrowRight className="size-4" aria-hidden />
+							</a>
+						</div>
+						<div className="space-y-3">
+							<MyAgreements />
+							<MyCharges onlyOpen />
+						</div>
+					</section>
+				</>
 			)}
 
 			{isSindico && !isAdmin && (

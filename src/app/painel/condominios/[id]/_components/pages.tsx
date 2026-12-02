@@ -15,6 +15,7 @@ import {
 	PageTitle,
 	RUN_STATUS_LABEL,
 } from "../../../_components/ui";
+import { AnnouncementsTab } from "./announcements-tab";
 import { ChargesTab, SettingsTab } from "./billing-tab";
 import { CollectionCaseView } from "./collection-case";
 import { useCondo } from "./condo-context";
@@ -219,6 +220,15 @@ export function UnitsPage() {
 				help="convidar-moradores-e-sindicos"
 			/>
 			<UnitsTab condo={useCondo()} />
+		</>
+	);
+}
+
+export function AnnouncementsPage() {
+	return (
+		<>
+			<ModuleTitle title="Avisos" help="mural-de-avisos" />
+			<AnnouncementsTab condo={useCondo()} />
 		</>
 	);
 }

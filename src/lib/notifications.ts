@@ -90,6 +90,20 @@ export const NOTIFICATION_TYPES = {
 			"Para quem administra: uma unidade atingiu uma etapa da régua de cobrança.",
 		defaultChannels: ["email"],
 	},
+	"announcement.published": {
+		group: "Avisos",
+		label: "Novo aviso do condomínio",
+		description:
+			"Comunicados normais e importantes publicados pela administração ou síndico.",
+		defaultChannels: ["email"],
+	},
+	"announcement.urgent": {
+		group: "Avisos",
+		label: "Aviso urgente do condomínio",
+		description: "Comunicados urgentes que não podem ser desativados.",
+		defaultChannels: ["email"],
+		mandatory: true,
+	},
 } satisfies Record<string, TypeInfo>;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;

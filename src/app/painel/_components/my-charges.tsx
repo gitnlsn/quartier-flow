@@ -34,10 +34,20 @@ const monthTitle = (date: Date | string) => {
 
 /** Resident view of their charges, shared by the home page and /painel/cobrancas. */
 export function MyCharges({ onlyOpen = false }: { onlyOpen?: boolean }) {
-	const { selected } = useSelectedUnit();
-	const charges = api.portal.myCharges.useQuery({
-		unitId: selected?.id ?? null,
-	});
+	const { units, selected } = useSelectedUnit();
+	const hasUnits = units.length > 0;
+	const charges = api.portal.myCharges.useQuery(
+		{ unitId: selected?.id ?? null },
+		{ enabled: !hasUnits || Boolean(selected) },
+	);
+	if (hasUnits && !selected) {
+		return (
+			<EmptyState title="Você não tem unidade neste condomínio">
+				Escolha no menu um condomínio onde você possui unidade para ver suas
+				cobranças.
+			</EmptyState>
+		);
+	}
 	if (charges.isLoading) return <Loading />;
 
 	// What needs paying first (overdue, then due soonest), then the history.
@@ -150,10 +160,13 @@ export function MyCharges({ onlyOpen = false }: { onlyOpen?: boolean }) {
  * The installments themselves show up as "Acordo (2/6)" in the monthly charge.
  */
 export function MyAgreements() {
-	const { selected } = useSelectedUnit();
-	const agreements = api.portal.myAgreements.useQuery({
-		unitId: selected?.id ?? null,
-	});
+	const { units, selected } = useSelectedUnit();
+	const hasUnits = units.length > 0;
+	const agreements = api.portal.myAgreements.useQuery(
+		{ unitId: selected?.id ?? null },
+		{ enabled: !hasUnits || Boolean(selected) },
+	);
+	if (hasUnits && !selected) return null;
 	const list = agreements.data ?? [];
 	if (list.length === 0) return null;
 

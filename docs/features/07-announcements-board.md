@@ -1,6 +1,6 @@
 # 07 — Announcements Board
 
-**Status:** Proposed · **Phase:** MVP · **Depends on:** 02, 16
+**Status:** Implemented slice 1 (Dec/2026) · **Phase:** MVP · **Depends on:** 02, 16
 
 ## Summary
 A digital bulletin board (mural) where the síndico and administradora publish notices
@@ -53,6 +53,12 @@ model AnnouncementRead {
 
 ## Open questions
 - Do residents get comments/reactions, or is it one-way only?
+
+## Implemented (slice 1, Dec/2026)
+- **Schema & migration:** `Announcement` (`priority`, `pinned`, `targetBlocks`, `targetUnitIds`, `publishAt`, `expiresAt`, `notifiedAt`, optional `attachmentKey/Name/Type/Size`) and `AnnouncementRead` in `prisma/migrations/20261127140000_announcements_board`.
+- **Management module:** `/painel/condominios/[id]/avisos` under **Comunidade → Avisos** (administradora admins and active síndicos). Create/edit modal via multipart `POST /api/condominios/[id]/avisos` and `PATCH /api/avisos/[id]`, rich-text toolbar & preview (`src/app/painel/_components/rich-text.tsx`), optional image/PDF attachment in the private `attachments` bucket served via `GET /api/avisos/[id]/anexo`, pin/unpin, delete, status filters (`Ativos`, `Agendados`, `Expirados`, `Todos`), and read receipts list (`announcement.readers`).
+- **Resident mural:** `/painel/avisos` under **Minha área → Avisos** (scoped by the selected unit) plus a **Mural de avisos** card on `/painel` (`Início`). Pinned notices appear first, followed by newest. Opening a notice records `AnnouncementRead` (`announcement.markRead`) and supports `?aviso=<id>` notification deep links.
+- **Notifications & scheduling:** `announcement.published` and `announcement.urgent` (`mandatory: true` in `src/lib/notifications.ts`) dispatched on publish or when due via `GET /api/cron/announcements` (idempotent via `notifiedAt`). Push/SMS channels wait for future slices of 16.
 
 ## Market references
 - Superlógica shows notices from the administradora and síndico

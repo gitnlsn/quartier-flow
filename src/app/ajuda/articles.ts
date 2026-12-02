@@ -776,6 +776,43 @@ export const HELP_ARTICLES: HelpArticle[] = [
 		],
 		related: ["reservas-de-areas-comuns", "pagar-cobrancas"],
 	},
+	{
+		slug: "mural-de-avisos",
+		category: "condominio",
+		title: "Mural de avisos do condomínio",
+		summary:
+			"Como publicar comunicados para todo o condomínio, blocos ou unidades, agendar datas e acompanhar quem leu.",
+		audience: "Administradora, síndico e moradores",
+		steps: [
+			{
+				title: "Publique um aviso",
+				text: "Em Comunidade → Avisos, clique em “Novo aviso”. Escreva o título e a mensagem (com negrito, itálico, listas e links), anexe uma foto ou PDF se precisar e escolha a prioridade: Normal, Importante ou Urgente.",
+			},
+			{
+				title: "Escolha o público e as datas",
+				text: "Envie para todo o condomínio, apenas alguns blocos ou unidades específicas. Você também pode agendar a data e a hora da publicação e definir uma data de validade.",
+			},
+			{
+				title: "Fixe no topo e acompanhe a leitura",
+				text: "Use o botão de fixar para manter comunicados importantes sempre no topo do mural. Clique em “X de Y leram” para ver quais moradores já abriram o aviso e quando leram.",
+			},
+		],
+		faqs: [
+			{
+				q: "Qual a diferença entre aviso Importante e Urgente?",
+				a: "Ambos ficam destacados no mural e podem ser fixados no topo. O aviso Urgente também envia notificação obrigatória por email, mesmo para quem desativou avisos normais nas Preferências.",
+			},
+			{
+				q: "Quando o aviso agendado notifica os moradores?",
+				a: "Na data e hora programadas. Antes disso ele aparece apenas na aba “Agendados” para a administração e o síndico.",
+			},
+			{
+				q: "Onde o morador lê os avisos?",
+				a: "Os comunicados mais recentes aparecem em Início e completos em Minha área → Avisos. Ao abrir um aviso, a leitura é registrada automaticamente.",
+			},
+		],
+		related: ["notificacoes", "o-que-o-sindico-ve"],
+	},
 ];
 
 export const getHelpArticle = (slug: string) =>

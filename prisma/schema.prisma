@@ -54,6 +54,8 @@ model User {
   paymentCustomer     PaymentCustomer?
   agreementsCreated   Agreement[]            @relation("AgreementCreatedBy")
   notifications       Notification[]
+  announcements       Announcement[]         @relation("AnnouncementAuthor")
+  announcementReads   AnnouncementRead[]
 
   @@unique([email])
   @@map("user")
@@ -207,6 +209,7 @@ model Condominium {
   balanceSheets BalanceSheet[]
   collectionSteps CollectionStep[]
   collectionCases CollectionCase[]
+  announcements Announcement[]
 
   @@index([administradoraId])
 }
@@ -895,4 +898,55 @@ model CollectionEvent {
   createdAt DateTime       @default(now())
 
   @@index([caseId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Announcements board (docs/features/07)
+// ---------------------------------------------------------------------------
+
+/**
+ * Notice published by the síndico or administradora on the condominium's
+ * mural. Empty `targetBlocks` and `targetUnitIds` mean the whole condominium;
+ * otherwise only matching blocks or units see it and get notified.
+ */
+model Announcement {
+  id             String             @id @default(cuid())
+  condominiumId  String
+  condominium    Condominium        @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+  authorId       String?
+  author         User?              @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  title          String
+  body           String
+  /// normal | important | urgent
+  priority       String             @default("normal")
+  pinned         Boolean            @default(false)
+  targetBlocks   String[]
+  targetUnitIds  String[]
+  publishAt      DateTime           @default(now())
+  expiresAt      DateTime?
+  /// Set once notifications are dispatched (immediately or by the cron).
+  notifiedAt     DateTime?
+  /// Private "attachments" bucket, served via short-lived signed URLs.
+  attachmentKey  String?
+  attachmentName String?
+  attachmentType String?
+  attachmentSize Int?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  reads AnnouncementRead[]
+
+  @@index([condominiumId, publishAt])
+  @@index([notifiedAt, publishAt])
+}
+
+model AnnouncementRead {
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@id([announcementId, userId])
+  @@index([userId])
 }

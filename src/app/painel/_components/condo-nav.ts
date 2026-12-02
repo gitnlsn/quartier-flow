@@ -16,6 +16,7 @@ export type CondoModule =
 	| "inadimplencia"
 	| "reservas"
 	| "areas"
+	| "avisos"
 	| "unidades"
 	| "config";
 
@@ -29,6 +30,7 @@ const SUFFIX: Record<CondoModule, string> = {
 	inadimplencia: "/inadimplencia",
 	reservas: "/reservas",
 	areas: "/reservas/areas",
+	avisos: "/avisos",
 	unidades: "/unidades",
 	config: "/configuracoes",
 };
