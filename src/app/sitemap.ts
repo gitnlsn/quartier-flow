@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { HELP_ARTICLES } from "./ajuda/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-	const baseUrl = "https://quartierflow.com";
+	const baseUrl = "https://quartier-flow.com";
 
 	// Blog posts slugs
 	const blogPosts = [
